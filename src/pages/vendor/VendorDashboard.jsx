@@ -7,10 +7,10 @@ import { formatPrice, formatDate } from '../../utils/helpers';
 import { FiTrendingUp, FiPackage, FiDollarSign, FiStar, FiEdit2, FiTrash2 } from 'react-icons/fi';
 
 const VendorDashboard = () => {
-  const { isAuthenticated, isRole } = useAuthStore();
+  const { isAuthenticated, isRole, user, vendorId } = useAuthStore();
   const navigate = useNavigate();
   const { vendorOrders, vendorStats, loading, fetchVendorOrders } = useVendorStore();
-  const { getVendorProducts, deleteProduct, getCategories, getProductsByCategory } = useVendorProductStore();
+  const { getProductsByVendorId, deleteProduct, getCategories, getProductsByCategory } = useVendorProductStore();
   const [vendorProducts, setVendorProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [expandedCategory, setExpandedCategory] = useState(null);
@@ -23,8 +23,8 @@ const VendorDashboard = () => {
 
     fetchVendorOrders(1);
     
-    // Get products and categories from store
-    const products = getVendorProducts();
+    // Get products for current vendor using vendorId
+    const products = vendorId ? getProductsByVendorId(vendorId) : [];
     const cats = getCategories();
     setVendorProducts(products);
     setCategories(cats);
@@ -32,12 +32,14 @@ const VendorDashboard = () => {
     if (products.length > 0 && cats.length > 0) {
       setExpandedCategory(cats[0].name);
     }
-  }, [fetchVendorOrders, getVendorProducts, getCategories]);
+  }, [fetchVendorOrders, vendorId, getProductsByVendorId, getCategories]);
 
   const handleDeleteProduct = (productId) => {
     if (window.confirm('Are you sure you want to delete this product?')) {
       deleteProduct(productId);
-      setVendorProducts(getVendorProducts());
+      // Refresh vendor products
+      const products = vendorId ? getProductsByVendorId(vendorId) : [];
+      setVendorProducts(products);
     }
   };
 

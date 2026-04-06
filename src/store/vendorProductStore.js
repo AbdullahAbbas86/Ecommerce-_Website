@@ -52,6 +52,11 @@ export const useVendorProductStore = create((set, get) => ({
   // Get vendor products
   getVendorProducts: () => get().vendorProducts,
 
+  // Get products by vendor ID
+  getProductsByVendorId: (vendorId) => {
+    return get().vendorProducts.filter(p => p.vendorId === vendorId);
+  },
+
   // Get products by category
   getProductsByCategory: (categoryName) => {
     return get().vendorProducts.filter(p => p.category === categoryName);

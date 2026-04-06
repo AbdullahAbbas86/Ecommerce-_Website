@@ -5,6 +5,7 @@ export const useAuthStore = create((set, get) => ({
   isAuthenticated: false,
   role: null, // 'user', 'admin', 'vendor'
   token: null,
+  vendorId: null, // Vendor ID for vendor users
   registeredUsers: [], // Track registered users
   
   setUser: (user) => set({ 
@@ -19,7 +20,8 @@ export const useAuthStore = create((set, get) => ({
     user: null, 
     isAuthenticated: false, 
     role: null, 
-    token: null 
+    token: null,
+    vendorId: null
   }),
   
   // Check if user has permission
@@ -69,7 +71,8 @@ export const useAuthStore = create((set, get) => ({
         user, 
         isAuthenticated: true, 
         role: userRole,
-        token: Math.random().toString(36).substr(2)
+        token: Math.random().toString(36).substr(2),
+        vendorId: userRole === 'vendor' ? registeredUser.id : null
       });
       
       return { success: true, user };
@@ -104,6 +107,7 @@ export const useAuthStore = create((set, get) => ({
         isAuthenticated: true, 
         role,
         token: Math.random().toString(36).substr(2),
+        vendorId: role === 'vendor' ? user.id : null,
         registeredUsers: [...registeredUsers, user]
       });
       

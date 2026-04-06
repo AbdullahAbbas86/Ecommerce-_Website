@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiArrowLeft, FiX, FiPlus } from 'react-icons/fi';
+import { useAuthStore } from '../../store/authStore';
 import { useVendorProductStore } from '../../store/vendorProductStore';
 
 const AddProduct = () => {
   const navigate = useNavigate();
+  const { vendorId } = useAuthStore();
   const { addProduct, addCategory, addSubcategory, categories, getSubcategories } = useVendorProductStore();
   const [loading, setLoading] = useState(false);
   const [features, setFeatures] = useState(['']);
@@ -13,7 +15,6 @@ const AddProduct = () => {
   const [showNewSubcategoryModal, setShowNewSubcategoryModal] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
   const [newSubcategoryName, setNewSubcategoryName] = useState('');
-  const [vendorId] = useState('vendor-' + Math.random().toString(36).substr(2, 9));
   const [errors, setErrors] = useState({});
   const [successMessage, setSuccessMessage] = useState('');
 
