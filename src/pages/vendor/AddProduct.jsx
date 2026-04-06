@@ -124,12 +124,15 @@ const AddProduct = () => {
     setErrors({});
 
     // Prepare product data
+    const imageArray = images.filter(img => img.trim());
     const productData = {
       ...formData,
       features: features.filter(f => f.trim()),
-      images: images.filter(img => img.trim()),
+      images: imageArray,
+      image: imageArray[0] || '', // Use first image as main image
       price: parseFloat(formData.price),
       stock: parseInt(formData.stock),
+      inStock: parseInt(formData.stock) > 0,
       vendorId: vendorId,
       createdAt: new Date().toISOString()
     };

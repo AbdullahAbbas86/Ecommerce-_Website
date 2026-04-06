@@ -92,7 +92,7 @@ const ProductDetail = () => {
           <div className='bg-white rounded-xl shadow-lg overflow-hidden'>
             <div className='relative bg-gradient-to-br from-slate-100 to-gray-200 aspect-square flex items-center justify-center'>
               <img
-                src={currentProduct.image}
+                src={currentProduct.image || (currentProduct.images && currentProduct.images[0]) || 'https://via.placeholder.com/500x500?text=No+Image'}
                 alt={currentProduct.name}
                 className='w-full h-full object-cover hover:scale-105 transition duration-500'
               />

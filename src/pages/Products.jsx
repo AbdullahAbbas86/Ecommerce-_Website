@@ -242,7 +242,7 @@ const Products = () => {
                     {/* Image Container */}
                     <div className='relative h-48 bg-gradient-to-br from-slate-100 to-gray-200 overflow-hidden'>
                       <img
-                        src={product.image}
+                        src={product.image || (product.images && product.images[0]) || 'https://via.placeholder.com/300x200?text=No+Image'}
                         alt={product.name}
                         className='w-full h-full object-cover group-hover:scale-110 transition duration-500'
                       />
