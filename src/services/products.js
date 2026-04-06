@@ -1,4 +1,6 @@
 // Product Service - Handle all product-related operations
+import { useVendorProductStore } from '../store/vendorProductStore';
+
 const mockProducts = [
   {
     id: 1,
@@ -453,38 +455,64 @@ const mockProducts = [
 ];
 
 export const productService = {
-  // Get all products
+  // Get all products (including vendor products)
   getAllProducts: async () => {
     return new Promise(resolve => {
-      setTimeout(() => resolve(mockProducts), 500);
+      setTimeout(() => {
+        // Get vendor products from the store
+        const vendorStore = useVendorProductStore.getState();
+        const vendorProducts = vendorStore.getVendorProducts();
+        
+        // Combine mock products with vendor products
+        const allProducts = [...mockProducts, ...vendorProducts];
+        resolve(allProducts);
+      }, 500);
     });
   },
 
-  // Get single product
+  // Get single product (including vendor products)
   getProductById: async (id) => {
     return new Promise(resolve => {
       setTimeout(() => {
-        const product = mockProducts.find(p => p.id === parseInt(id));
+        // Get vendor products from the store
+        const vendorStore = useVendorProductStore.getState();
+        const vendorProducts = vendorStore.getVendorProducts();
+        
+        // Combine mock products with vendor products
+        const allProducts = [...mockProducts, ...vendorProducts];
+        const product = allProducts.find(p => p.id === parseInt(id) || p.id === id);
         resolve(product);
       }, 300);
     });
   },
 
-  // Get products by category
+  // Get products by category (including vendor products)
   getProductsByCategory: async (category) => {
     return new Promise(resolve => {
       setTimeout(() => {
-        const products = mockProducts.filter(p => p.category === category);
+        // Get vendor products from the store
+        const vendorStore = useVendorProductStore.getState();
+        const vendorProducts = vendorStore.getVendorProducts();
+        
+        // Combine mock products with vendor products
+        const allProducts = [...mockProducts, ...vendorProducts];
+        const products = allProducts.filter(p => p.category === category);
         resolve(products);
       }, 300);
     });
   },
 
-  // Get products by subcategory
+  // Get products by subcategory (including vendor products)
   getProductsBySubcategory: async (category, subcategory) => {
     return new Promise(resolve => {
       setTimeout(() => {
-        const products = mockProducts.filter(p => 
+        // Get vendor products from the store
+        const vendorStore = useVendorProductStore.getState();
+        const vendorProducts = vendorStore.getVendorProducts();
+        
+        // Combine mock products with vendor products
+        const allProducts = [...mockProducts, ...vendorProducts];
+        const products = allProducts.filter(p => 
           p.category === category && p.subcategory === subcategory
         );
         resolve(products);
@@ -492,11 +520,17 @@ export const productService = {
     });
   },
 
-  // Search products
+  // Search products (including vendor products)
   searchProducts: async (query) => {
     return new Promise(resolve => {
       setTimeout(() => {
-        const results = mockProducts.filter(p =>
+        // Get vendor products from the store
+        const vendorStore = useVendorProductStore.getState();
+        const vendorProducts = vendorStore.getVendorProducts();
+        
+        // Combine mock products with vendor products
+        const allProducts = [...mockProducts, ...vendorProducts];
+        const results = allProducts.filter(p =>
           p.name.toLowerCase().includes(query.toLowerCase()) ||
           p.description.toLowerCase().includes(query.toLowerCase())
         );
@@ -505,11 +539,17 @@ export const productService = {
     });
   },
 
-  // Get featured products
+  // Get featured products (including vendor products)
   getFeaturedProducts: async () => {
     return new Promise(resolve => {
       setTimeout(() => {
-        const featured = mockProducts.slice(0, 3);
+        // Get vendor products from the store
+        const vendorStore = useVendorProductStore.getState();
+        const vendorProducts = vendorStore.getVendorProducts();
+        
+        // Combine mock products with vendor products
+        const allProducts = [...mockProducts, ...vendorProducts];
+        const featured = allProducts.slice(0, 6);
         resolve(featured);
       }, 300);
     });
