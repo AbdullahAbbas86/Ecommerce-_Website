@@ -13,7 +13,7 @@ const CategoryMenu = () => {
   ];
 
   return (
-    <div className='bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 border-b border-slate-800 sticky top-[120px] z-40'>
+    <div className='bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 border-b border-slate-800 z-40'>
       <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
         <div className='flex items-center justify-start'>
           {categories.map((category) => (

@@ -29,7 +29,7 @@ const App = () => {
     <Router>
       <EnhancedNavbar />
       <CategoryMenu />
-      <main className='min-h-screen pt-4'>
+      <main className='min-h-screen'>
         <Routes>
           {/* Public Routes */}
           <Route path='/' element={<Home />} />

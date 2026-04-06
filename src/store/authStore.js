@@ -5,6 +5,7 @@ export const useAuthStore = create((set, get) => ({
   isAuthenticated: false,
   role: null, // 'user', 'admin', 'vendor'
   token: null,
+  registeredUsers: [], // Track registered users
   
   setUser: (user) => set({ 
     user, 
@@ -40,24 +41,28 @@ export const useAuthStore = create((set, get) => ({
     return get().role === roleToCheck;
   },
   
-  // Login with demo auth
-  login: async (email, password) => {
+  // Login with demo auth - must be registered first
+  login: async (email, password, selectedRole = null) => {
     try {
+      const registeredUsers = get().registeredUsers;
+      
+      // Check if user is registered
+      const registeredUser = registeredUsers.find(u => u.email === email);
+      if (!registeredUser) {
+        return { success: false, error: 'Email not registered. Please sign up first.' };
+      }
+
       await new Promise(resolve => setTimeout(resolve, 500));
       
-      let userRole = 'user';
-      if (email.includes('admin')) {
-        userRole = 'admin';
-      } else if (email.includes('vendor')) {
-        userRole = 'vendor';
-      }
+      // Use selected role if provided, otherwise use registered role
+      const userRole = selectedRole || registeredUser.role;
       
       const user = {
-        id: Math.random().toString(36).substr(2, 9),
-        name: email.split('@')[0],
-        email: email,
+        id: registeredUser.id,
+        name: registeredUser.name,
+        email: registeredUser.email,
         role: userRole,
-        createdAt: new Date().toISOString()
+        createdAt: registeredUser.createdAt
       };
       
       set({ 
@@ -76,6 +81,13 @@ export const useAuthStore = create((set, get) => ({
   // Register with role selection
   register: async (name, email, password, role = 'user') => {
     try {
+      const registeredUsers = get().registeredUsers;
+      
+      // Check if email already registered
+      if (registeredUsers.find(u => u.email === email)) {
+        return { success: false, error: 'Email already registered. Please login.' };
+      }
+
       await new Promise(resolve => setTimeout(resolve, 500));
       
       const user = {
@@ -86,11 +98,13 @@ export const useAuthStore = create((set, get) => ({
         createdAt: new Date().toISOString()
       };
       
+      // Add to registered users list
       set({ 
         user, 
         isAuthenticated: true, 
         role,
-        token: Math.random().toString(36).substr(2)
+        token: Math.random().toString(36).substr(2),
+        registeredUsers: [...registeredUsers, user]
       });
       
       return { success: true, user };

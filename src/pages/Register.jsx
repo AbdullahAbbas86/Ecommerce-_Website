@@ -12,7 +12,7 @@ const Register = () => {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  const { setUser, setRole } = useAuthStore();
+  const { register } = useAuthStore();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -39,24 +39,15 @@ const Register = () => {
     setIsLoading(true);
 
     try {
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 500));
-
-      // Create user
-      const user = {
-        id: Math.random().toString(36).substr(2, 9),
-        name: formData.name,
-        email: formData.email,
-        role: formData.role
-      };
-
-      // Auto-login after registration
-      setUser(user);
-      setRole(formData.role);
-
-      navigate('/');
+      const result = await register(formData.name, formData.email, formData.password, formData.role);
+      
+      if (result.success) {
+        navigate('/');
+      } else {
+        setError(result.error || 'Registration failed. Please try again.');
+      }
     } catch (err) {
-      setError('Registration failed. Please try again.');
+      setError(err.message || 'Registration failed. Please try again.');
     } finally {
       setIsLoading(false);
     }

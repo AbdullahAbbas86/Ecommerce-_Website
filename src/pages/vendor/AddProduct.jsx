@@ -14,6 +14,8 @@ const AddProduct = () => {
   const [newCategoryName, setNewCategoryName] = useState('');
   const [newSubcategoryName, setNewSubcategoryName] = useState('');
   const [vendorId] = useState('vendor-' + Math.random().toString(36).substr(2, 9));
+  const [errors, setErrors] = useState({});
+  const [successMessage, setSuccessMessage] = useState('');
 
   const [formData, setFormData] = useState({
     name: '',
@@ -105,11 +107,21 @@ const AddProduct = () => {
     setLoading(true);
 
     // Validate form
-    if (!formData.name || !formData.category || !formData.price || !formData.stock || !formData.imageLink) {
-      alert('Please fill in all required fields');
+    if (!formData.name || !formData.category || !formData.price || !formData.stock || !formData.description || images.every(img => !img.trim())) {
+      setErrors({
+        name: !formData.name ? 'Product name is required' : '',
+        category: !formData.category ? 'Category is required' : '',
+        price: !formData.price ? 'Price is required' : '',
+        stock: !formData.stock ? 'Stock quantity is required' : '',
+        description: !formData.description ? 'Description is required' : '',
+        imageLink: images.every(img => !img.trim()) ? 'At least one image is required' : ''
+      });
       setLoading(false);
       return;
     }
+
+    // Clear errors
+    setErrors({});
 
     // Prepare product data
     const productData = {
@@ -129,13 +141,13 @@ const AddProduct = () => {
       // Simulate API call
       setTimeout(() => {
         console.log('Product added:', productData);
-        alert('Product listed successfully! Ã¢Å“â€¦');
+        setSuccessMessage('✓ Product published successfully!');
         navigate('/vendor/dashboard');
         setLoading(false);
-      }, 1000);
+      }, 1500);
     } catch (error) {
       console.error('Error adding product:', error);
-      alert('Failed to add product');
+      setErrors({ submit: 'Failed to add product. Please try again.' });
       setLoading(false);
     }
   };
@@ -156,6 +168,25 @@ const AddProduct = () => {
 
         {/* Main Form Card */}
         <div className='bg-white rounded-xl shadow-lg p-6'>
+          {/* Success Message */}
+          {successMessage && (
+            <div className='mb-6 p-4 bg-green-100 border border-green-400 text-green-700 rounded-lg'>
+              {successMessage}
+            </div>
+          )}
+
+          {/* Error Messages */}
+          {Object.keys(errors).length > 0 && (
+            <div className='mb-6 p-4 bg-red-100 border border-red-400 rounded-lg'>
+              <p className='text-red-700 font-semibold mb-2'>Please fix the following errors:</p>
+              <ul className='text-red-700 space-y-1'>
+                {Object.entries(errors).map(([key, error]) => 
+                  error && <li key={key}>• {error}</li>
+                )}
+              </ul>
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} className='space-y-8'>
             {/* SECTION 1: BASIC INFORMATION */}
             <div className='border-b pb-8'>
@@ -176,9 +207,10 @@ const AddProduct = () => {
                     value={formData.name}
                     onChange={handleInputChange}
                     placeholder='e.g., Wireless Headphones Pro'
-                    className='w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-teal-500 transition'
+                    className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-teal-500 transition ${errors.name ? 'border-red-500' : 'border-gray-200'}`}
                     required
                   />
+                  {errors.name && <p className='text-red-600 text-sm mt-1'>{errors.name}</p>}
                 </div>
 
                 {/* Category */}
@@ -191,7 +223,7 @@ const AddProduct = () => {
                       name='category'
                       value={formData.category}
                       onChange={handleInputChange}
-                      className='flex-1 px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-teal-500 transition'
+                      className={`flex-1 px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-teal-500 transition ${errors.category ? 'border-red-500' : 'border-gray-200'}`}
                       required
                     >
                       <option value=''>Select Category</option>
@@ -208,6 +240,7 @@ const AddProduct = () => {
                       <FiPlus size={20} />
                     </button>
                   </div>
+                  {errors.category && <p className='text-red-600 text-sm mt-1'>{errors.category}</p>}
                 </div>
 
                 {/* Subcategory */}
@@ -295,10 +328,11 @@ const AddProduct = () => {
                       placeholder='99.99'
                       step='0.01'
                       min='0'
-                      className='w-full px-4 py-3 pl-8 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-teal-500 transition'
+                      className={`w-full px-4 py-3 pl-8 border-2 rounded-lg focus:outline-none focus:border-teal-500 transition ${errors.price ? 'border-red-500' : 'border-gray-200'}`}
                       required
                     />
                   </div>
+                  {errors.price && <p className='text-red-600 text-sm mt-1'>{errors.price}</p>}
                 </div>
 
                 {/* Stock Quantity */}
@@ -313,9 +347,10 @@ const AddProduct = () => {
                     onChange={handleInputChange}
                     placeholder='e.g., 100'
                     min='0'
-                    className='w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-teal-500 transition'
+                    className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-teal-500 transition ${errors.stock ? 'border-red-500' : 'border-gray-200'}`}
                     required
                   />
+                  {errors.stock && <p className='text-red-600 text-sm mt-1'>{errors.stock}</p>}
                 </div>
               </div>
             </div>
@@ -337,9 +372,10 @@ const AddProduct = () => {
                   onChange={handleInputChange}
                   placeholder='Write a detailed description of your product...'
                   rows='3'
-                  className='w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-teal-500 transition resize-none'
+                  className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-teal-500 transition resize-none ${errors.description ? 'border-red-500' : 'border-gray-200'}`}
                   required
                 />
+                {errors.description && <p className='text-red-600 text-sm mt-1'>{errors.description}</p>}
                 <p className='text-sm text-gray-500 mt-2'>
                   {formData.description.length}/500 characters
                 </p>
@@ -421,6 +457,8 @@ const AddProduct = () => {
                   </div>
                 ))}
               </div>
+
+              {errors.imageLink && <p className='text-red-600 text-sm mb-3'>{errors.imageLink}</p>}
 
               <button
                 type='button'
