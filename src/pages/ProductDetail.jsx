@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useProductStore } from '../store/productStore';
 import { useCartStore } from '../store/cartStore';
+import { useAuthStore } from '../store/authStore';
 import ReviewsAndRatings from '../components/products/ReviewsAndRatings';
 import RelatedProducts from '../components/products/RelatedProducts';
 import { FiShoppingCart, FiCheck, FiTruck, FiShield, FiRotateCcw, FiStar } from 'react-icons/fi';
@@ -11,6 +12,7 @@ const ProductDetail = () => {
   const navigate = useNavigate();
   const { products, currentProduct, getProductById, checkStock } = useProductStore();
   const { addToCart } = useCartStore();
+  const { role } = useAuthStore();
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
@@ -209,20 +211,31 @@ const ProductDetail = () => {
                 </div>
               </div>
 
-              <button
-                onClick={handleAddToCart}
-                disabled={!currentProduct.stock}
-                className={`w-full py-4 rounded-lg font-bold text-lg flex items-center justify-center space-x-2 transition transform ${
-                  added
-                    ? 'bg-green-500 text-white'
-                    : currentProduct.stock > 0
-                    ? 'bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white hover:scale-105 active:scale-95'
-                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                }`}
-              >
-                <FiShoppingCart className='text-2xl' />
-                <span>{added ? '✓ Added to Cart' : 'Add to Cart'}</span>
-              </button>
+              {/* Add to Cart Button - Only for Customers */}
+              {role === 'user' || role === null ? (
+                <button
+                  onClick={handleAddToCart}
+                  disabled={!currentProduct.stock}
+                  className={`w-full py-4 rounded-lg font-bold text-lg flex items-center justify-center space-x-2 transition transform ${
+                    added
+                      ? 'bg-green-500 text-white'
+                      : currentProduct.stock > 0
+                      ? 'bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white hover:scale-105 active:scale-95'
+                      : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  }`}
+                >
+                  <FiShoppingCart className='text-2xl' />
+                  <span>{added ? '✓ Added to Cart' : 'Add to Cart'}</span>
+                </button>
+              ) : role === 'vendor' ? (
+                <div className='w-full py-4 rounded-lg font-bold text-lg flex items-center justify-center bg-orange-200 text-orange-700'>
+                  Vendors cannot purchase items
+                </div>
+              ) : (
+                <div className='w-full py-4 rounded-lg font-bold text-lg flex items-center justify-center bg-red-200 text-red-700'>
+                  Admins cannot purchase items
+                </div>
+              )}
             </div>
 
             {/* Trust Badges */}

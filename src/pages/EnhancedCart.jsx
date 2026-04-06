@@ -6,7 +6,7 @@ import { FiTrash2, FiMinus, FiPlus, FiArrowLeft, FiShoppingCart } from 'react-ic
 
 const EnhancedCart = () => {
   const { cartItems, removeFromCart, updateQuantity, clearCart, calculateTotal } = useCartStore();
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, role } = useAuthStore();
   const navigate = useNavigate();
   const [couponCode, setCouponCode] = useState('');
   const [discount, setDiscount] = useState(0);
@@ -30,6 +30,14 @@ const EnhancedCart = () => {
   const handleCheckout = () => {
     if (!isAuthenticated) {
       navigate('/login', { state: { from: '/checkout' } });
+      return;
+    }
+    if (role === 'admin') {
+      alert('Admins cannot checkout or make purchases.');
+      return;
+    }
+    if (role === 'vendor') {
+      alert('Vendors cannot checkout or make purchases.');
       return;
     }
     navigate('/checkout');
@@ -246,12 +254,22 @@ const EnhancedCart = () => {
               </div>
 
               {/* Checkout Button */}
-              <button
-                onClick={handleCheckout}
-                className='w-full bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white py-4 rounded-lg font-bold text-lg transition transform hover:scale-105 mb-3'
-              >
-                Proceed to Checkout
-              </button>
+              {(role === 'admin' || role === 'vendor') ? (
+                <div className={`w-full text-white py-4 rounded-lg font-bold text-lg text-center ${
+                  role === 'admin' 
+                    ? 'bg-red-500' 
+                    : 'bg-orange-500'
+                }`}>
+                  {role === 'admin' ? 'Admins cannot purchase' : 'Vendors cannot purchase'}
+                </div>
+              ) : (
+                <button
+                  onClick={handleCheckout}
+                  className='w-full bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white py-4 rounded-lg font-bold text-lg transition transform hover:scale-105 mb-3'
+                >
+                  Proceed to Checkout
+                </button>
+              )}
 
               {!isAuthenticated && (
                 <p className='text-xs text-center text-gray-600'>

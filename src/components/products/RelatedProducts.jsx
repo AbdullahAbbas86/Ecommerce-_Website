@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import { FiShoppingCart, FiStar, FiArrowRight } from 'react-icons/fi';
 import { useCartStore } from '../../store/cartStore';
 import { useProductStore } from '../../store/productStore';
+import { useAuthStore } from '../../store/authStore';
 
 const RelatedProducts = ({ currentProductId, category }) => {
   const { products } = useProductStore();
   const { addToCart } = useCartStore();
+  const { role } = useAuthStore();
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [addedToCart, setAddedToCart] = useState({});
 
@@ -101,28 +103,38 @@ const RelatedProducts = ({ currentProductId, category }) => {
               </div>
 
               {/* Add to Cart Button */}
-              <button
-                onClick={(e) => handleAddToCart(product, e)}
-                disabled={product.stock === 0}
-                className={`w-full py-2 rounded-lg font-semibold flex items-center justify-center space-x-2 transition ${
-                  addedToCart[product.id]
-                    ? 'bg-green-500 text-white'
-                    : product.stock === 0
-                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                    : 'bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white'
-                }`}
-              >
-                {addedToCart[product.id] ? (
-                  <>
-                    <span>✓ Added</span>
-                  </>
-                ) : (
-                  <>
-                    <FiShoppingCart size={18} />
-                    <span>Add</span>
-                  </>
-                )}
-              </button>
+              {role === 'user' || role === null ? (
+                <button
+                  onClick={(e) => handleAddToCart(product, e)}
+                  disabled={product.stock === 0}
+                  className={`w-full py-2 rounded-lg font-semibold flex items-center justify-center space-x-2 transition ${
+                    addedToCart[product.id]
+                      ? 'bg-green-500 text-white'
+                      : product.stock === 0
+                      ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                      : 'bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white'
+                  }`}
+                >
+                  {addedToCart[product.id] ? (
+                    <>
+                      <span>✓ Added</span>
+                    </>
+                  ) : (
+                    <>
+                      <FiShoppingCart size={18} />
+                      <span>Add</span>
+                    </>
+                  )}
+                </button>
+              ) : role === 'vendor' ? (
+                <div className='w-full py-2 rounded-lg font-semibold flex items-center justify-center bg-orange-200 text-orange-700 text-sm'>
+                  Vendors cannot purchase
+                </div>
+              ) : (
+                <div className='w-full py-2 rounded-lg font-semibold flex items-center justify-center bg-red-200 text-red-700 text-sm'>
+                  Admins cannot purchase
+                </div>
+              )}
             </div>
           </Link>
         ))}

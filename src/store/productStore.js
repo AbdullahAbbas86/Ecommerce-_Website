@@ -58,6 +58,18 @@ export const useProductStore = create((set, get) => ({
     }
   },
 
+  // Filter by subcategory
+  filterBySubcategory: async (category, subcategory) => {
+    set({ loading: true });
+    try {
+      const filtered = await productService.getProductsBySubcategory(category, subcategory);
+      set({ filteredProducts: filtered, loading: false });
+    } catch (error) {
+      console.error('Failed to filter by subcategory:', error);
+      set({ loading: false });
+    }
+  },
+
   // Search products
   searchProducts: async (query) => {
     set({ loading: true, searchQuery: query });

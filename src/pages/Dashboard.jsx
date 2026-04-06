@@ -1,14 +1,32 @@
 import React, { useState } from 'react';
 import { useAuthStore } from '../store/authStore';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { FiX, FiEdit2, FiCreditCard, FiMapPin } from 'react-icons/fi';
 
 const Dashboard = () => {
   const { user, isAuthenticated } = useAuthStore();
+  const navigate = useNavigate();
   const [orders] = useState([
     { id: 1, date: '2024-03-20', total: 129.99, status: 'Delivered', items: 3 },
     { id: 2, date: '2024-03-15', total: 89.99, status: 'In Transit', items: 2 },
     { id: 3, date: '2024-03-10', total: 199.99, status: 'Processing', items: 5 },
   ]);
+  
+  const [savedAddresses] = useState([
+    { id: 1, type: 'Home', address: '123 Main St, New York, NY 10001', isDefault: true },
+    { id: 2, type: 'Work', address: '456 Office Blvd, New York, NY 10002', isDefault: false },
+  ]);
+  
+  const [savedCards] = useState([
+    { id: 1, type: 'Visa', last4: '4242', expiryMonth: 12, expiryYear: 2025, isDefault: true },
+    { id: 2, type: 'Mastercard', last4: '5555', expiryMonth: 8, expiryYear: 2026, isDefault: false },
+  ]);
+
+  const [showEditProfile, setShowEditProfile] = useState(false);
+  const [showAddresses, setShowAddresses] = useState(false);
+  const [showCards, setShowCards] = useState(false);
+  const [showOrderDetails, setShowOrderDetails] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState(null);
 
   if (!isAuthenticated) {
     return (
@@ -48,7 +66,10 @@ const Dashboard = () => {
               <p className='font-semibold'>March 2024</p>
             </div>
           </div>
-          <button className='w-full mt-4 bg-blue-600 text-white py-2 rounded hover:bg-blue-700'>
+          <button 
+            onClick={() => setShowEditProfile(true)}
+            className='w-full mt-4 bg-blue-600 text-white py-2 rounded hover:bg-blue-700 font-semibold'
+          >
             Edit Profile
           </button>
         </div>
@@ -78,14 +99,20 @@ const Dashboard = () => {
           <div className='space-y-2'>
             <Link
               to='/products'
-              className='block bg-blue-600 text-white py-2 rounded hover:bg-blue-700 text-center'
+              className='block bg-blue-600 text-white py-2 rounded hover:bg-blue-700 text-center font-semibold'
             >
               Continue Shopping
             </Link>
-            <button className='w-full bg-gray-200 text-gray-800 py-2 rounded hover:bg-gray-300'>
+            <button 
+              onClick={() => setShowAddresses(true)}
+              className='w-full bg-gray-200 text-gray-800 py-2 rounded hover:bg-gray-300 font-semibold'
+            >
               Saved Addresses
             </button>
-            <button className='w-full bg-gray-200 text-gray-800 py-2 rounded hover:bg-gray-300'>
+            <button 
+              onClick={() => setShowCards(true)}
+              className='w-full bg-gray-200 text-gray-800 py-2 rounded hover:bg-gray-300 font-semibold'
+            >
               Saved Cards
             </button>
           </div>
@@ -130,7 +157,15 @@ const Dashboard = () => {
                       </span>
                     </td>
                     <td className='py-4'>
-                      <button className='text-blue-600 hover:underline'>View Details</button>
+                      <button 
+                        onClick={() => {
+                          setSelectedOrder(order);
+                          setShowOrderDetails(true);
+                        }}
+                        className='text-blue-600 hover:underline font-semibold'
+                      >
+                        View Details
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -151,6 +186,221 @@ const Dashboard = () => {
           Browse Products ➜
         </Link>
       </div>
+
+      {/* Edit Profile Modal */}
+      {showEditProfile && (
+        <div className='fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50'>
+          <div className='bg-white rounded-lg shadow-2xl p-8 max-w-md w-full mx-4'>
+            <div className='flex justify-between items-center mb-6'>
+              <h2 className='text-2xl font-bold text-slate-900'>Edit Profile</h2>
+              <button onClick={() => setShowEditProfile(false)} className='p-1'>
+                <FiX size={24} className='text-gray-500' />
+              </button>
+            </div>
+
+            <div className='space-y-4'>
+              <div>
+                <label className='block text-sm font-semibold text-slate-900 mb-2'>Name</label>
+                <input 
+                  type='text' 
+                  defaultValue={user?.name} 
+                  className='w-full px-4 py-2 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-blue-500'
+                />
+              </div>
+              <div>
+                <label className='block text-sm font-semibold text-slate-900 mb-2'>Email</label>
+                <input 
+                  type='email' 
+                  defaultValue={user?.email} 
+                  className='w-full px-4 py-2 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-blue-500'
+                />
+              </div>
+              <div>
+                <label className='block text-sm font-semibold text-slate-900 mb-2'>Phone</label>
+                <input 
+                  type='tel' 
+                  placeholder='+1 (555) 000-0000'
+                  className='w-full px-4 py-2 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-blue-500'
+                />
+              </div>
+            </div>
+
+            <div className='flex gap-3 mt-6'>
+              <button 
+                onClick={() => setShowEditProfile(false)}
+                className='flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-semibold'
+              >
+                Save Changes
+              </button>
+              <button 
+                onClick={() => setShowEditProfile(false)}
+                className='flex-1 px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition font-semibold'
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Saved Addresses Modal */}
+      {showAddresses && (
+        <div className='fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50'>
+          <div className='bg-white rounded-lg shadow-2xl p-8 max-w-md w-full mx-4 max-h-96 overflow-y-auto'>
+            <div className='flex justify-between items-center mb-6'>
+              <h2 className='text-2xl font-bold text-slate-900'>Saved Addresses</h2>
+              <button onClick={() => setShowAddresses(false)} className='p-1'>
+                <FiX size={24} className='text-gray-500' />
+              </button>
+            </div>
+
+            <div className='space-y-4'>
+              {savedAddresses.map(addr => (
+                <div key={addr.id} className='border-2 border-gray-200 rounded-lg p-4'>
+                  <div className='flex items-start justify-between'>
+                    <div>
+                      <p className='font-semibold text-slate-900 flex items-center gap-2'>
+                        <FiMapPin size={18} className='text-blue-600' /> {addr.type}
+                      </p>
+                      <p className='text-gray-600 text-sm mt-2'>{addr.address}</p>
+                      {addr.isDefault && (
+                        <span className='inline-block mt-2 bg-blue-100 text-blue-700 text-xs font-semibold px-2 py-1 rounded'>
+                          Default
+                        </span>
+                      )}
+                    </div>
+                    <button className='text-blue-600 hover:text-blue-700'>
+                      <FiEdit2 size={18} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+              <button className='w-full mt-4 px-4 py-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition font-semibold'>
+                + Add New Address
+              </button>
+            </div>
+
+            <button 
+              onClick={() => setShowAddresses(false)}
+              className='w-full mt-6 px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition font-semibold'
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Saved Cards Modal */}
+      {showCards && (
+        <div className='fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50'>
+          <div className='bg-white rounded-lg shadow-2xl p-8 max-w-md w-full mx-4 max-h-96 overflow-y-auto'>
+            <div className='flex justify-between items-center mb-6'>
+              <h2 className='text-2xl font-bold text-slate-900'>Saved Cards</h2>
+              <button onClick={() => setShowCards(false)} className='p-1'>
+                <FiX size={24} className='text-gray-500' />
+              </button>
+            </div>
+
+            <div className='space-y-4'>
+              {savedCards.map(card => (
+                <div key={card.id} className='border-2 border-gray-200 rounded-lg p-4 bg-gradient-to-r from-blue-50 to-blue-100'>
+                  <div className='flex items-start justify-between'>
+                    <div>
+                      <p className='font-semibold text-slate-900 flex items-center gap-2'>
+                        <FiCreditCard size={18} className='text-blue-600' /> {card.type}
+                      </p>
+                      <p className='text-gray-600 text-sm mt-2'>•••• •••• •••• {card.last4}</p>
+                      <p className='text-gray-600 text-sm'>Expires: {card.expiryMonth}/{card.expiryYear}</p>
+                      {card.isDefault && (
+                        <span className='inline-block mt-2 bg-blue-100 text-blue-700 text-xs font-semibold px-2 py-1 rounded'>
+                          Default
+                        </span>
+                      )}
+                    </div>
+                    <button className='text-blue-600 hover:text-blue-700'>
+                      <FiEdit2 size={18} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+              <button className='w-full mt-4 px-4 py-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition font-semibold'>
+                + Add New Card
+              </button>
+            </div>
+
+            <button 
+              onClick={() => setShowCards(false)}
+              className='w-full mt-6 px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition font-semibold'
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Order Details Modal */}
+      {showOrderDetails && selectedOrder && (
+        <div className='fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50'>
+          <div className='bg-white rounded-lg shadow-2xl p-8 max-w-md w-full mx-4'>
+            <div className='flex justify-between items-center mb-6'>
+              <h2 className='text-2xl font-bold text-slate-900'>Order Details</h2>
+              <button onClick={() => setShowOrderDetails(false)} className='p-1'>
+                <FiX size={24} className='text-gray-500' />
+              </button>
+            </div>
+
+            <div className='space-y-4'>
+              <div className='border-b pb-4'>
+                <p className='text-gray-600 text-sm'>Order ID</p>
+                <p className='font-bold text-lg'>#{selectedOrder.id}</p>
+              </div>
+
+              <div className='border-b pb-4'>
+                <p className='text-gray-600 text-sm'>Date</p>
+                <p className='font-semibold'>{selectedOrder.date}</p>
+              </div>
+
+              <div className='border-b pb-4'>
+                <p className='text-gray-600 text-sm'>Items</p>
+                <p className='font-semibold'>{selectedOrder.items} items</p>
+              </div>
+
+              <div className='border-b pb-4'>
+                <p className='text-gray-600 text-sm'>Total Amount</p>
+                <p className='font-bold text-lg text-green-600'>${selectedOrder.total}</p>
+              </div>
+
+              <div className='bg-gradient-to-r from-blue-50 to-blue-100 p-4 rounded-lg'>
+                <p className='text-gray-600 text-sm mb-2'>Status</p>
+                <span className={`inline-block px-3 py-1 rounded-full text-sm font-semibold ${
+                  selectedOrder.status === 'Delivered'
+                    ? 'bg-green-200 text-green-800'
+                    : selectedOrder.status === 'In Transit'
+                    ? 'bg-blue-200 text-blue-800'
+                    : 'bg-yellow-200 text-yellow-800'
+                }`}>
+                  {selectedOrder.status}
+                </span>
+              </div>
+            </div>
+
+            <div className='flex gap-3 mt-6'>
+              <button 
+                onClick={() => setShowOrderDetails(false)}
+                className='flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-semibold'
+              >
+                Track Order
+              </button>
+              <button 
+                onClick={() => setShowOrderDetails(false)}
+                className='flex-1 px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition font-semibold'
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

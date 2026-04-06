@@ -1,10 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
+import { useCartStore } from '../../store/cartStore';
+import { useAuthStore } from '../../store/authStore';
 
 const ProductCarousel = ({ products = [] }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlay, setIsAutoPlay] = useState(true);
+  const [addedToCart, setAddedToCart] = useState({});
+  const { addToCart } = useCartStore();
+  const { role } = useAuthStore();
 
   const displayProducts = products.slice(0, 5);
 
@@ -28,6 +33,16 @@ const ProductCarousel = ({ products = [] }) => {
   const goToNext = () => {
     setCurrentIndex((prev) => (prev + 1) % displayProducts.length);
     setIsAutoPlay(false);
+  };
+
+  const handleAddToCart = () => {
+    if (current) {
+      addToCart(current);
+      setAddedToCart(prev => ({ ...prev, [current.id]: true }));
+      setTimeout(() => {
+        setAddedToCart(prev => ({ ...prev, [current.id]: false }));
+      }, 2000);
+    }
   };
 
   if (!displayProducts.length) return null;
@@ -117,9 +132,27 @@ const ProductCarousel = ({ products = [] }) => {
                 >
                   View Details
                 </Link>
-                <button className='border-2 border-teal-400 text-teal-400 hover:bg-teal-400 hover:text-slate-900 px-8 py-3 rounded-lg font-bold transition'>
-                  Add to Cart
-                </button>
+                
+                {role === 'user' || role === null ? (
+                  <button 
+                    onClick={handleAddToCart}
+                    className={`px-8 py-3 rounded-lg font-bold transition ${
+                      addedToCart[current.id]
+                        ? 'bg-green-500 text-white'
+                        : 'border-2 border-teal-400 text-teal-400 hover:bg-teal-400 hover:text-slate-900'
+                    }`}
+                  >
+                    {addedToCart[current.id] ? '✓ Added to Cart' : 'Add to Cart'}
+                  </button>
+                ) : role === 'vendor' ? (
+                  <div className='px-8 py-3 rounded-lg font-bold bg-orange-500 text-white text-center'>
+                    Vendors cannot purchase
+                  </div>
+                ) : (
+                  <div className='px-8 py-3 rounded-lg font-bold bg-red-500 text-white text-center'>
+                    Admins cannot purchase
+                  </div>
+                )}
               </div>
             </div>
           </div>

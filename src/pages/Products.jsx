@@ -2,12 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useProductStore } from '../store/productStore';
 import { useCartStore } from '../store/cartStore';
+import { useAuthStore } from '../store/authStore';
 import ProductFilters from '../components/products/ProductFilters';
 import { FiStar, FiShoppingCart } from 'react-icons/fi';
 
 const Products = () => {
-  const { products, filteredProducts, fetchAllProducts, searchProducts } = useProductStore();
+  const { products, filteredProducts, fetchAllProducts, searchProducts, filterByCategory, filterBySubcategory } = useProductStore();
   const { addToCart } = useCartStore();
+  const { role } = useAuthStore();
   const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -16,6 +18,7 @@ const Products = () => {
   
   // Filter state
   const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedSubcategory, setSelectedSubcategory] = useState('');
   const [priceRange, setPriceRange] = useState([0, 1000]);
   const [selectedRating, setSelectedRating] = useState(null);
 
@@ -26,28 +29,43 @@ const Products = () => {
       // Check for URL search parameters
       const searchQuery = searchParams.get('search');
       const categoryParam = searchParams.get('category');
+      const subcategoryParam = searchParams.get('sub');
       
       if (searchQuery) {
         setSearchQuery(searchQuery);
         await searchProducts(searchQuery);
-      }
-      
-      if (categoryParam) {
+      } else if (subcategoryParam && categoryParam) {
         setSelectedCategory(categoryParam);
+        // Convert hyphens to spaces and capitalize: "phone-accessories" -> "Phone Accessories"
+        const capitalizedSub = subcategoryParam
+          .replace(/-/g, ' ')
+          .split(' ')
+          .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+          .join(' ');
+        setSelectedSubcategory(capitalizedSub);
+        await filterBySubcategory(categoryParam, capitalizedSub);
+      } else if (categoryParam) {
+        setSelectedCategory(categoryParam);
+        await filterByCategory(categoryParam);
       }
       
       setLoading(false);
     };
     loadProducts();
-  }, [fetchAllProducts, searchParams, searchProducts]);
+  }, [fetchAllProducts, searchParams, searchProducts, filterByCategory, filterBySubcategory]);
 
   // Apply all filters
-  const applyFilters = (category = selectedCategory, price = priceRange, rating = selectedRating) => {
+  const applyFilters = (category = selectedCategory, subcategory = selectedSubcategory, price = priceRange, rating = selectedRating) => {
     let result = [...products];
 
     // Apply category filter
     if (category) {
       result = result.filter(p => p.category === category);
+    }
+
+    // Apply subcategory filter
+    if (subcategory && category) {
+      result = result.filter(p => p.subcategory === subcategory);
     }
 
     // Apply price filter
@@ -101,7 +119,7 @@ const Products = () => {
   };
 
   // Get filtered products
-  const filteredByFilters = applyFilters(selectedCategory, priceRange, selectedRating);
+  const filteredByFilters = applyFilters(selectedCategory, selectedSubcategory, priceRange, selectedRating);
   const filteredBySearch = searchQuery.trim() ? filteredProducts : filteredByFilters;
 
   const getSortedProducts = () => {
@@ -293,29 +311,39 @@ const Products = () => {
                         )}
                       </div>
 
-                      {/* Add to Cart Button */}
-                      <button
-                        onClick={(e) => handleAddToCart(product, e)}
-                        disabled={product.stock === 0}
-                        className={`w-full py-3 rounded-lg font-bold flex items-center justify-center space-x-2 transition transform ${
-                          addedProducts[product.id]
-                            ? 'bg-green-500 text-white'
-                            : product.stock === 0
-                            ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                            : 'bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white hover:scale-105 active:scale-95'
-                        }`}
-                      >
-                        {addedProducts[product.id] ? (
-                          <>
-                            <span>✓ Added</span>
-                          </>
-                        ) : (
-                          <>
-                            <FiShoppingCart size={18} />
-                            <span>Add to Cart</span>
-                          </>
-                        )}
-                      </button>
+                      {/* Add to Cart Button - Only for Customers */}
+                      {role === 'user' || role === null ? (
+                        <button
+                          onClick={(e) => handleAddToCart(product, e)}
+                          disabled={product.stock === 0}
+                          className={`w-full py-3 rounded-lg font-bold flex items-center justify-center space-x-2 transition transform ${
+                            addedProducts[product.id]
+                              ? 'bg-green-500 text-white'
+                              : product.stock === 0
+                              ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                              : 'bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white hover:scale-105 active:scale-95'
+                          }`}
+                        >
+                          {addedProducts[product.id] ? (
+                            <>
+                              <span>✓ Added</span>
+                            </>
+                          ) : (
+                            <>
+                              <FiShoppingCart size={18} />
+                              <span>Add to Cart</span>
+                            </>
+                          )}
+                        </button>
+                      ) : role === 'vendor' ? (
+                        <div className='w-full py-3 rounded-lg font-bold flex items-center justify-center bg-orange-200 text-orange-700 text-sm'>
+                          Vendors cannot purchase
+                        </div>
+                      ) : (
+                        <div className='w-full py-3 rounded-lg font-bold flex items-center justify-center bg-red-200 text-red-700 text-sm'>
+                          Admins cannot purchase
+                        </div>
+                      )}
                     </div>
                   </Link>
                 ))}

@@ -74,11 +74,12 @@ const HeroBanner = () => {
         </div>
 
         {/* Decorative Image Area */}
-        <div className='absolute right-0 top-0 h-full w-1/2 hidden lg:flex items-center justify-center'>
-          <div className='relative'>
-            <div className='w-96 h-96 bg-gradient-to-br from-teal-400 to-cyan-400 rounded-3xl opacity-10 blur-2xl'></div>
-            <div className='absolute inset-0 bg-gradient-to-br from-transparent via-cyan-300 to-transparent opacity-5 rounded-3xl'></div>
-          </div>
+        <div className='absolute right-0 top-0 h-full w-1/2 hidden lg:flex items-center justify-center pr-8'>
+          <img 
+            src='https://images.pexels.com/photos/33357410/pexels-photo-33357410.png'
+            alt='Digital Products'
+            className='w-4/5 h-4/5 object-cover rounded-3xl shadow-2xl'
+          />
         </div>
       </div>
 
@@ -86,21 +87,41 @@ const HeroBanner = () => {
       <div className='bg-white py-12 md:py-16 border-b border-gray-100'>
         <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
           <h2 className='text-3xl font-bold text-center text-slate-900 mb-12'>Popular Categories</h2>
-          <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6'>
+          <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'>
             {[
-              { name: 'Electronics', icon: '📱', color: 'from-blue-500 to-blue-600' },
-              { name: 'Accessories', icon: '🎧', color: 'from-purple-500 to-purple-600' },
-              { name: 'Peripherals', icon: '⌨️', color: 'from-green-500 to-green-600' },
-              { name: 'Storage', icon: '💾', color: 'from-orange-500 to-orange-600' }
+              { 
+                name: 'Electronics', 
+                backgroundImage: 'pexels-tanhatamannasyed-35673123.jpg',
+                category: 'electronics'
+              },
+              { 
+                name: 'Accessories', 
+                backgroundImage: 'pexels-kampus-8636603.jpg',
+                category: 'accessories'
+              },
+              { 
+                name: 'Laptops & Computers', 
+                backgroundImage: 'pexels-thngocbich-25450654.jpg',
+                category: 'laptops'
+              }
             ].map((category, idx) => (
               <Link
                 key={idx}
-                to={`/products?category=${category.name.toLowerCase()}`}
-                className={`bg-gradient-to-br ${category.color} rounded-xl p-8 text-white text-center group hover:shadow-2xl transition transform hover:scale-105`}
+                to={`/products?category=${category.category}`}
+                className='relative group overflow-hidden rounded-xl shadow-lg hover:shadow-2xl transition transform hover:scale-105 h-64'
               >
-                <div className='text-5xl mb-4'>{category.icon}</div>
-                <h3 className='text-xl font-bold'>{category.name}</h3>
-                <p className='mt-2 text-sm opacity-90 group-hover:opacity-100'>Explore →</p>
+                <div
+                  className='absolute inset-0 group-hover:scale-110 transition duration-300'
+                  style={{
+                    backgroundImage: `url(/images/${category.backgroundImage})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center'
+                  }}
+                />
+                <div className='absolute inset-0 bg-black bg-opacity-40 group-hover:bg-opacity-55 transition flex flex-col items-center justify-center'>
+                  <h3 className='text-3xl font-bold text-white mb-3 drop-shadow-lg'>{category.name}</h3>
+                  <p className='text-white text-lg font-semibold group-hover:translate-y-1 transition drop-shadow-lg'>Explore →</p>
+                </div>
               </Link>
             ))}
           </div>

@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import EnhancedNavbar from './components/common/EnhancedNavbar';
 import CategoryMenu from './components/common/CategoryMenu';
 import Footer from './components/common/Footer';
+import ProtectedRoute from './components/common/ProtectedRoute';
 import Home from './pages/Home';
 import About from './pages/About';
 import Contact from './pages/Contact';
@@ -21,13 +22,14 @@ import ManageOrders from './pages/admin/ManageOrders';
 import ManageVendors from './pages/admin/ManageVendors';
 import ManageUsers from './pages/admin/ManageUsers';
 import VendorDashboard from './pages/vendor/VendorDashboard';
+import AddProduct from './pages/vendor/AddProduct';
 
 const App = () => {
   return (
     <Router>
       <EnhancedNavbar />
       <CategoryMenu />
-      <main className='min-h-screen'>
+      <main className='min-h-screen pt-4'>
         <Routes>
           {/* Public Routes */}
           <Route path='/' element={<Home />} />
@@ -46,14 +48,43 @@ const App = () => {
           <Route path='/wishlist' element={<Wishlist />} />
           
           {/* Vendor Routes */}
-          <Route path='/vendor/dashboard' element={<VendorDashboard />} />
+          <Route path='/vendor/dashboard' element={
+            <ProtectedRoute requiredRole='vendor'>
+              <VendorDashboard />
+            </ProtectedRoute>
+          } />
+          <Route path='/vendor/products/add' element={
+            <ProtectedRoute requiredRole='vendor'>
+              <AddProduct />
+            </ProtectedRoute>
+          } />
           
           {/* Admin Routes */}
-          <Route path='/admin' element={<AdminDashboard />} />
-          <Route path='/admin/products' element={<ManageProducts />} />
-          <Route path='/admin/orders' element={<ManageOrders />} />
-          <Route path='/admin/vendors' element={<ManageVendors />} />
-          <Route path='/admin/users' element={<ManageUsers />} />
+          <Route path='/admin' element={
+            <ProtectedRoute requiredRole='admin'>
+              <AdminDashboard />
+            </ProtectedRoute>
+          } />
+          <Route path='/admin/products' element={
+            <ProtectedRoute requiredRole='admin'>
+              <ManageProducts />
+            </ProtectedRoute>
+          } />
+          <Route path='/admin/orders' element={
+            <ProtectedRoute requiredRole='admin'>
+              <ManageOrders />
+            </ProtectedRoute>
+          } />
+          <Route path='/admin/vendors' element={
+            <ProtectedRoute requiredRole='admin'>
+              <ManageVendors />
+            </ProtectedRoute>
+          } />
+          <Route path='/admin/users' element={
+            <ProtectedRoute requiredRole='admin'>
+              <ManageUsers />
+            </ProtectedRoute>
+          } />
         </Routes>
       </main>
       <Footer />

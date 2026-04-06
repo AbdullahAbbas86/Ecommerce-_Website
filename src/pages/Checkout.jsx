@@ -6,7 +6,7 @@ import { FiLock, FiArrowLeft } from 'react-icons/fi';
 
 const Checkout = () => {
   const { cartItems, calculateTotal, clearCart } = useCartStore();
-  const { isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated, user, role } = useAuthStore();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     firstName: user?.name?.split(' ')[0] || '',
@@ -26,8 +26,14 @@ const Checkout = () => {
   useEffect(() => {
     if (!isAuthenticated) {
       navigate('/login', { state: { from: '/checkout' } });
+    } else if (role === 'admin') {
+      navigate('/', { replace: true });
+      alert('Admins cannot checkout or make purchases.');
+    } else if (role === 'vendor') {
+      navigate('/', { replace: true });
+      alert('Vendors cannot checkout or make purchases.');
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, role, navigate]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
